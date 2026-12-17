@@ -1,0 +1,59 @@
+/* Seller workspace: a light, compact layout for operational screens. */
+html, body, [class*="css"], .stApp {
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
+.stApp, [data-testid="stAppViewContainer"] { background: #f7f9fc; color: #25344a; }
+[data-testid="stHeader"] { background: #f7f9fc; }
+[data-testid="stMainBlockContainer"] { max-width: 1500px; padding: 2rem 3rem 4rem; }
+[data-testid="stSidebar"] { background: #fff; border-right: 1px solid #e6ebf2; }
+[data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding: 1.2rem .8rem; }
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: .2rem; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] * { color: #8794a5; }
+[data-testid="stSidebar"] hr { border-color: #e8edf3; margin: .9rem 0; }
+.brand { display: flex; align-items: center; color: #1c2d47; font-size: 1.12rem; font-weight: 800; letter-spacing: -.04em; padding: .2rem .35rem .3rem; }
+.brand small { display: block; color: #9aa6b5; font-size: .58rem; font-weight: 700; letter-spacing: .08em; margin-top: .1rem; }
+.brand-mark { display: inline-flex; align-items: center; justify-content: center; color: #fff; background: #3174e8; width: 36px; height: 36px; border-radius: 10px; margin-right: .6rem; font-size: 1rem; }
+.st-key-signin { max-width: 30rem; margin-inline: auto; }
+.side-label { color: #8090a4; font-size: .7rem; font-weight: 700; letter-spacing: .02em; margin: 0; padding: .7rem .65rem .35rem; line-height: 1.2; }
+[data-testid="stSidebar"] [data-testid="stButton"] button { justify-content: flex-start !important; text-align: left; padding: .48rem .7rem; min-height: 2.25rem; border: 0; box-shadow: none; font-size: .86rem; font-weight: 600; }
+[data-testid="stSidebar"] [data-testid="stButton"] button > div { width: 100%; text-align: left; }
+[data-testid="stSidebar"] [data-testid="stButton"] button p { text-align: left; }
+[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] { justify-content: flex-start !important; text-align: left !important; }
+[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] > div { width: auto !important; text-align: left !important; }
+[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] p { text-align: left !important; }
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] { background: transparent; color: #56677c; }
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:hover { background: #f3f7fd; color: #2764cc; }
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] { background: #eaf2ff; color: #2464d3; }
+[data-testid="stSidebar"] [data-testid="stExpander"] { border: 0; background: transparent; border-radius: 7px; }
+[data-testid="stSidebar"] details { border: 0 !important; box-shadow: none !important; }
+[data-testid="stSidebar"] [data-testid="stExpander"] summary { padding: .48rem .65rem; color: #364a63; font-weight: 700; border-radius: 6px; }
+[data-testid="stSidebar"] [data-testid="stExpander"] summary:hover { background: #f5f8fc; }
+[data-testid="stSidebar"] [data-testid="stExpander"] details[open] > summary { background: #f5f8fd; color: #245fc8; }
+[data-testid="stSidebar"] [data-testid="stExpanderDetails"] { padding: .2rem .2rem .3rem 1rem; }
+[data-testid="stSidebar"] [data-testid="stExpanderDetails"] [data-testid="stButton"] button { font-weight: 500; font-size: .83rem; }
+.eyebrow { color: #8a98a9; font-size: .76rem; font-weight: 600; margin-bottom: .3rem; }
+.stApp h1 { color: #17253b; font-size: 1.8rem; letter-spacing: -.05em; padding: 0 0 .2rem; }
+.stApp h2, .stApp h3 { color: #24334a; letter-spacing: -.035em; }
+.stApp h3 { font-size: 1.13rem; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: #687b91; }
+.hero { background: #edf5ff; border: 1px solid #e0edff; border-radius: 10px; padding: 1.35rem 1.55rem; margin: .25rem 0 .8rem; }
+.hero-kicker { color: #3567bb; font-size: .73rem; font-weight: 800; letter-spacing: .04em; }
+.hero-title { color: #1b386a; font-size: 1.25rem; font-weight: 800; letter-spacing: -.04em; margin: .35rem 0; }
+.hero-copy { color: #5c7194; font-size: .87rem; line-height: 1.6; }
+[data-testid="stMetric"] { background: #fff; border: 1px solid #e5eaf1; border-radius: 9px; padding: 1rem 1.15rem; min-height: 104px; }
+[data-testid="stMetricLabel"] { color: #68788c; font-size: .82rem; }
+[data-testid="stMetricValue"] { color: #245dcb; font-weight: 700; font-size: 1.65rem; }
+[data-testid="stVerticalBlockBorderWrapper"], [data-testid="stVerticalBlockBorderWrapper"] > div { background: #fff; border-color: #e5eaf1; border-radius: 10px; }
+[data-testid="stBaseButton-primary"] { background: #2865db; border: 1px solid #2865db; border-radius: 6px; color: #fff; }
+[data-testid="stBaseButton-secondary"] { background: #fff; border: 1px solid #dce2ea; border-radius: 6px; color: #435267; }
+[data-testid="stExpander"] { background: #fff; border: 1px solid #e5eaf1; border-radius: 8px; }
+[data-testid="stWidgetLabel"] p { color: #43556c; }
+[data-baseweb="select"] > div { background-color: #fff; color: #25344a; border-color: #dce5ef; }
+[data-baseweb="input"] { background-color: #fff; border-color: #dce5ef; }
+[data-baseweb="input"] input, [data-baseweb="textarea"] textarea { color: #25344a; }
+[data-testid="stMarkdownContainer"] p { color: #34465e; }
+button [data-testid="stMarkdownContainer"] p { color: inherit; }
+@media (max-width: 768px) {
+    [data-testid="stMainBlockContainer"] { padding: 1.3rem 1rem 3rem; }
+    .stApp h1 { font-size: 1.5rem; }
+}

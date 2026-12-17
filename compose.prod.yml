@@ -1,0 +1,89 @@
+# Standalone production configuration. Only Caddy listens on external interfaces.
+x-service: &service
+  image: nsp-app:${NSP_RELEASE:?Missing release}
+  restart: unless-stopped
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  logging:
+    driver: local
+    options:
+      max-size: 10m
+      max-file: "3"
+
+x-runtime: &runtime
+  DATABASE_URL: ${DATABASE_URL:-${SUPABASE_DB_URL:-postgresql://nsp:${POSTGRES_PASSWORD:?Missing database password}@postgres:5432/nsp}}
+  SUPABASE_DB_URL: ${SUPABASE_DB_URL:-}
+  DASHBOARD_BASE_URL: https://${NSP_DOMAIN:?Missing domain}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+  NSP_AGENT_AI: ${NSP_AGENT_AI:-false}
+  EMAIL_API_URL: ${EMAIL_API_URL:-}
+  EMAIL_API_KEY: ${EMAIL_API_KEY:-}
+  PROMOTION_EMAIL_FROM: ${PROMOTION_EMAIL_FROM:-}
+  PROMOTION_EMAIL_TO: ${PROMOTION_EMAIL_TO:-}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    profiles: [localdb]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nsp
+      POSTGRES_USER: nsp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nsp -d nsp"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+  backend:
+    <<: *service
+    environment:
+      <<: *runtime
+      NSP_AUTH_REQUIRED: "true"
+      NSP_SIGNUP_ENABLED: ${NSP_SIGNUP_ENABLED:-true}
+      NSP_ADMIN_PASSWORD: ${NSP_ADMIN_PASSWORD:?Missing admin password}
+      NSP_SELLER_PASSWORDS: ${NSP_SELLER_PASSWORDS:?Missing seller passwords}
+    ports:
+      - "127.0.0.1:18000:8000"
+  frontend:
+    <<: *service
+    command: ["streamlit", "run", "frontend/app.py", "--server.address", "0.0.0.0", "--server.port", "8501", "--server.headless", "true"]
+    environment:
+      API_BASE_URL: http://backend:8000
+      NSP_AUTH_REQUIRED: "true"
+  scheduler:
+    <<: *service
+    command: ["python", "-m", "backend.scheduler", "--interval", "${VALIDATION_INTERVAL:-3600}"]
+    environment: *runtime
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "500"
+    ports:
+      - "127.0.0.1:18025:8025"
+    volumes:
+      - mailpit_data:/data
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      NSP_DOMAIN: ${NSP_DOMAIN:?Missing domain}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  postgres_data:
+  mailpit_data:
+  caddy_data:
+  caddy_config:

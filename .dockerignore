@@ -1,0 +1,16 @@
+*
+!requirements.txt
+!Dockerfile
+!backend/
+backend/*
+!backend/*.py
+!frontend/
+frontend/*
+!frontend/*.py
+!frontend/*.css
+!.streamlit/
+.streamlit/*
+!.streamlit/config.toml
+**/.env*
+**/__pycache__/
+**/*.pyc

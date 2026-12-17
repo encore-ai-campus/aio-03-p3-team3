@@ -1,0 +1,92 @@
+name: NSP CI and delivery
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+# Keep an active deployment running through the health check and any rollback.
+concurrency:
+  group: nsp-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RELEASE: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      tests: ${{ steps.tests.outcome }}
+      build: ${{ steps.build.outcome }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install
+        run: python -m pip install -r requirements.txt
+      - name: Run tests
+        id: tests
+        run: python -m pytest -q tests
+      - name: Build image
+        id: build
+        run: python scripts/package_release.py "$RELEASE" nsp.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: nsp-release
+          path: nsp.tar.gz
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  deliver:
+    needs: test-and-build
+    if: always() && !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Resolve deployment settings
+        env:
+          NSP_AWS_ROLE_ARN: ${{ vars.NSP_AWS_ROLE_ARN }}
+          NSP_AWS_REGION: ${{ vars.NSP_AWS_REGION }}
+          NSP_BUCKET: ${{ vars.NSP_BUCKET }}
+          NSP_INSTANCE_ID: ${{ vars.NSP_INSTANCE_ID }}
+        run: python3 scripts/release_ci.py configure
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.NSP_AWS_ROLE_ARN }}
+          aws-region: ${{ env.NSP_AWS_REGION }}
+          role-session-name: nsp-${{ github.run_id }}
+      - uses: actions/download-artifact@v4
+        if: success() && needs.test-and-build.result == 'success'
+        with:
+          name: nsp-release
+      - name: Deploy, check HTTPS and restore on failure
+        id: deploy
+        if: success() && needs.test-and-build.result == 'success'
+        run: python3 scripts/release_ci.py deploy "$RELEASE" nsp.tar.gz
+      - name: Notify deployment contact
+        if: always() && !cancelled() && (failure() || needs.test-and-build.result != 'success')
+        env:
+          TEST_OUTCOME: ${{ needs.test-and-build.outputs.tests }}
+          BUILD_OUTCOME: ${{ needs.test-and-build.outputs.build }}
+          CI_OUTCOME: ${{ needs.test-and-build.result }}
+          DEPLOY_STAGE: ${{ steps.deploy.outputs.stage }}
+          ROLLBACK_RESULT: ${{ steps.deploy.outputs.rollback }}
+          EMAIL_API_URL: ${{ secrets.EMAIL_API_URL }}
+          EMAIL_API_KEY: ${{ secrets.EMAIL_API_KEY }}
+          DEPLOY_EMAIL_TO: ${{ secrets.DEPLOY_EMAIL_TO || vars.DEPLOY_EMAIL_TO }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM || vars.EMAIL_FROM }}
+        run: python3 scripts/notify_ci.py

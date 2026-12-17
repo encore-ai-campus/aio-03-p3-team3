@@ -1,0 +1,70 @@
+services:
+  # Existing local SQLite volumes can contain root-owned files from older images.
+  prepare-data:
+    build: .
+    user: root
+    command: ["sh", "-c", "chown nsp:nsp /data && if [ -f /data/nsp.db ]; then chown nsp:nsp /data/nsp.db; fi"]
+    volumes:
+      - nsp_data:/data
+  backend:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      prepare-data:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment: &backend_environment
+      NSP_DB_PATH: /data/nsp.db
+      NSP_AUTH_REQUIRED: ${NSP_AUTH_REQUIRED:-false}
+      NSP_SIGNUP_ENABLED: ${NSP_SIGNUP_ENABLED:-false}
+      NSP_ADMIN_PASSWORD: ${NSP_ADMIN_PASSWORD:-}
+      NSP_SELLER_PASSWORDS: ${NSP_SELLER_PASSWORDS:-}
+      NSP_AGENT_AI: ${NSP_AGENT_AI:-false}
+      SUPABASE_DB_URL: ${SUPABASE_DB_URL:-}
+      DATABASE_URL: ${DATABASE_URL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      EMAIL_API_URL: ${EMAIL_API_URL:-}
+      EMAIL_API_KEY: ${EMAIL_API_KEY:-}
+      PROMOTION_EMAIL_FROM: ${PROMOTION_EMAIL_FROM:-}
+      PROMOTION_EMAIL_TO: ${PROMOTION_EMAIL_TO:-}
+      DASHBOARD_BASE_URL: ${DASHBOARD_BASE_URL:-http://localhost:8501}
+    volumes:
+      - nsp_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+  frontend:
+    build: .
+    restart: unless-stopped
+    command: ["streamlit", "run", "frontend/app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      API_BASE_URL: http://backend:8000
+      NSP_AUTH_REQUIRED: ${NSP_AUTH_REQUIRED:-false}
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+  scheduler:
+    build: .
+    restart: unless-stopped
+    command: ["python", "-m", "backend.scheduler", "--interval", "${VALIDATION_INTERVAL:-3600}"]
+    environment: *backend_environment
+    volumes:
+      - nsp_data:/data
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  nsp_data:

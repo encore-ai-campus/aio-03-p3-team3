@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.venv/
+.python/
+.uv-cache/
+.test-tmp/
+__pycache__/
+*.pyc
+data/
+.pytest_cache/
+infra/.venv/
+infra/cdk.out/
+infra/.build/
