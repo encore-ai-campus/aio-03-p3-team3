@@ -1,6 +1,13 @@
 # NSP(프로모션) 시연 프로젝트
 
-[3팀 개발 결과](개발_결과.md)에서 아키텍처 설계서, 배포·장애 복구 보고서, 파이프라인 보고서와 실행 주소를 확인할 수 있습니다. AWS CDK 설정과 공개 주소 연결 절차는 [인프라 실행 안내](infra/README.md)에 있습니다.
+## 운영 접속
+
+**[운영 대시보드 열기](https://nsp-promotion-autohealing.duckdns.org/)**
+
+로그인 화면에서 `회원가입`을 선택하면 가상 셀러의 상품, 입고, 혜택과 정기 검증 결과를 조회할 수 있습니다. 자세한 계정 권한은 [시연 계정 로그인과 공개 가입](#시연-계정-로그인과-공개-가입)에 있습니다.
+
+- 운영 상태 확인 · [API 상태](https://nsp-promotion-autohealing.duckdns.org/health) · [Streamlit 상태](https://nsp-promotion-autohealing.duckdns.org/_stcore/health)
+- 프로젝트 자료 · [3팀 개발 결과와 제출 보고서](개발_결과.md) · [AWS 인프라 실행 안내](infra/README.md)
 
 수정된 기획서에 맞춰 가상 셀러의 프로모션 적용을 확인하고 누락을 복구하는 교육용 프로젝트입니다. 실제 기업 데이터나 시스템에 연결하지 않습니다.
 
@@ -11,8 +18,8 @@
 PowerShell에서 저장소를 내려받고 프로젝트 폴더로 이동합니다. Python 3.11~3.12와 Git이 필요합니다.
 
 ```powershell
-git clone https://github.com/94JayKim/aio-03-p3-3team_nsp-promotion-autohealing.git
-cd aio-03-p3-3team_nsp-promotion-autohealing
+git clone https://github.com/encore-ai-campus/aio-03-p3-team3.git
+cd aio-03-p3-team3
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
@@ -39,16 +46,19 @@ python -m venv .venv
 
 대시보드에 API 연결 오류가 표시되면 첫 번째 터미널의 API가 실행 중인지 확인하고, 서버를 시작한 뒤 화면의 `다시 연결`을 누르세요.
 
-- 대시보드 http://localhost:8501
-- API 문서 http://localhost:8000/docs
-- API 확인 http://localhost:8000/health
-- 테스트 `.\.venv\Scripts\python.exe -m pytest -q tests`
+### 로컬 접속 주소
+
+위 명령으로 서비스를 실행한 PC에서 열 수 있습니다.
+
+- [로컬 대시보드](http://localhost:8501/)
+- [로컬 API 문서](http://localhost:8000/docs)
+- [로컬 API 상태](http://localhost:8000/health)
+
+테스트 실행 명령은 `.\.venv\Scripts\python.exe -m pytest -q tests`입니다.
 
 데이터는 최초 실행 시 로컬 `data/nsp.db`에 생성됩니다. 시연 초기화 버튼은 모든 가상 데이터와 이력을 초기 상태로 바꿉니다.
 
 ## 시연 계정 로그인과 공개 가입
-
-EC2 애플리케이션 배포와 PostgreSQL 연결을 확인했습니다. 2026-12-17 18:11 KST에 공개 대시보드와 두 상태 경로의 HTTPS 응답을 확인했습니다. [운영 대시보드](https://nsp-promotion-autohealing.duckdns.org/) · [배포 및 장애 복구 보고서](docs/02-배포-및-장애-복구-보고서.md)
 
 로그인 화면에서 `회원가입`을 선택해 아이디와 비밀번호를 정하면 바로 대시보드가 열립니다. 아이디는 영문자나 숫자로 시작하는 3~32자의 영문자·숫자·밑줄·하이픈을 사용할 수 있으며 대소문자를 구분하지 않습니다. 비밀번호는 15~128자입니다. 가입에 이메일 주소가 필요 없으며 비밀번호 복구 기능은 제공하지 않습니다.
 
@@ -117,7 +127,7 @@ API와 별도의 터미널에서 아래 작업자를 **한 개만** 실행하면
 
 ## GitHub Actions 이메일 설정
 
-`main` 검사·배포 실패 시 GitHub Actions가 메일 알림 단계를 실행합니다. 최신 성공 배포에서는 이 단계가 건너뛰어졌습니다. 확인한 실패 실행에서는 알림 작업의 의존성 누락으로 발송이 실패했습니다. 워크플로와 발송 함수의 수신자·발신자 환경변수 이름도 다릅니다. 현재 성공·실패 결과는 [GitHub Actions](https://github.com/94JayKim/aio-03-p3-3team_nsp-promotion-autohealing/actions)에서 확인할 수 있습니다.
+`main` 검사·배포 실패 시 GitHub Actions가 메일 알림 단계를 실행합니다. 최신 성공 배포에서는 이 단계가 건너뛰어졌습니다. 확인한 실패 실행에서는 알림 작업의 의존성 누락으로 발송이 실패했습니다. 워크플로와 발송 함수의 수신자·발신자 환경변수 이름도 다릅니다. [제출 저장소의 GitHub Actions](https://github.com/encore-ai-campus/aio-03-p3-team3/actions)에서 이 저장소의 검사 이력을 확인할 수 있습니다. 운영 대시보드의 배포 근거는 [원본 개발 저장소의 배포 실행](https://github.com/94JayKim/aio-03-p3-3team_nsp-promotion-autohealing/actions/runs/50024466879)에 있습니다.
 
 ## Docker
 
